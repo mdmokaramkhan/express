@@ -1,11 +1,13 @@
 import { users } from '../db/users.js';
+import User from '../db/models/user.js';
 
-export const getUsers = (req, res) => {
-    res.status(200).json({
-        success: true,
-        count: users.length,
-        data: users
-    });
+export const getUsers = async (req, res) => {
+    try {
+        const users = await User.find({isActive: true}).sort({ name: 1 });
+        res.status(200).json(users);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 }
 
 export const getUser = (req, res) => {
@@ -21,13 +23,12 @@ export const getUser = (req, res) => {
     res.json(user);
 }
 
-export const createUser = (req, res) => {
-    const { name, email } = req.body;
+export const createUser = async (req, res) => {
+    const { name, email, password, role, isActive } = req.body;
     if (!name || !email) {
         return res.status(400).json({ message: 'Name and email are required' });
     }
-    const user = { id: users.length + 1, name, email };
-    users.push(user);
+    const user = await User.create({ name, email, password, role, isActive });
     res.status(201).json(user);
 }
 
