@@ -3,7 +3,7 @@ import User from '../db/models/user.js';
 
 export const getUsers = async (req, res) => {
     try {
-        const users = await User.find({isActive: true}).sort({ name: 1 });
+        const users = await User.find({ isActive: true, age: { $gt: 16 } }).sort({ name: 1 }).limit(10).skip(10);
         res.status(200).json(users);
     } catch (error) {
         res.status(500).json({ message: error.message });
